@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미니앱 모음 | 30초 심리·생활 테스트</title>
+  <meta name="description" content="나의 소비 MBTI부터 가볍게 즐기는 생활·심리 미니앱 모음" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="미니앱 모음 | 30초 심리·생활 테스트" />
+  <meta property="og:description" content="가볍게 해보고 친구들과 공유하는 미니앱 모음" />
+  <meta property="og:url" content="https://miniapps-qo37.vercel.app/" />
+  <meta property="og:image" content="https://miniapps-qo37.vercel.app/spending-mbti/og-spending-mbti.png" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #14171f;
+      --muted: #5f6677;
+      --primary: #315efb;
+      --accent-soft: #eef2ff;
+      --border: #e5e8f0;
+      --radius: 20px;
+      --shadow: 0 10px 28px rgba(20, 23, 31, 0.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 240px);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px 56px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 26px;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .app-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .app-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .app-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .app-card.coming-soon {
+      opacity: 0.65;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    .app-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .app-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .app-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .app-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .app-arrow {
+      font-size: 18px;
+      color: #a0a7b8;
+      font-weight: 700;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+      padding: 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="badge">MINI APPS HUB</div>
+      <h1>가볍게 즐기는 미니앱 모음</h1>
+      <p class="lead">30초 만에 해보고 친구들과 공유하는 테스트·유틸리티</p>
+    </header>
+
+    <section id="appList" class="app-list"></section>
+
+    <footer>
+      ※ 일부 미니앱 결과 화면에는 쿠팡 파트너스 활동의 일환으로<br />
+      일정액의 수수료를 제공받는 추천 링크가 포함될 수 있습니다.
+    </footer>
+  </main>
+
+  <script>
+    // 새 미니앱을 만들면 이 배열에 항목만 추가하세요.
+    const APPS = [
+      {
+        icon: "💳",
+        tag: "인기 테스트",
+        title: "나의 소비 MBTI 테스트",
+        desc: "나는 계획형일까, 기분파일까? 30초 만에 확인하는 내 지갑 유형",
+        url: "./spending-mbti/",
+        active: true
+      },
+      {
+        icon: "✨",
+        tag: "오픈 예정",
+        title: "다음 미니앱 준비 중",
+        desc: "새로운 테스트와 생활 유틸리티가 곧 추가됩니다",
+        url: "#",
+        active: false
+      }
+    ];
+
+    const listEl = document.getElementById("appList");
+
+    APPS.forEach((app) => {
+      const a = document.createElement("a");
+      a.className = app.active ? "app-card" : "app-card coming-soon";
+      a.href = app.url;
+      a.innerHTML = `
+        <div class="app-icon">${app.icon}</div>
+        <div class="app-body">
+          <div class="app-tag">${app.tag}</div>
+          <div class="app-title">${app.title}</div>
+          <div class="app-desc">${app.desc}</div>
+        </div>
+        <div class="app-arrow">${app.active ? "›" : ""}</div>
+      `;
+      listEl.appendChild(a);
+    });
+  </script>
+</body>
+</html>
