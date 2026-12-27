@@ -1,4 +1,710 @@
-﻿// 실제 배포 시 각 items의 url 값을 본인의 실제 제휴 링크로 교체하세요.
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 소비 MBTI 테스트 | 30초 만에 알아보는 내 지갑 유형</title>
+  <meta name="description" content="친구들과 비교해 보는 2026 소비 성향 테스트! 30초 만에 내 지갑 유형을 확인해 보세요." />
+
+  <!-- =================================================================
+       [공유 메타태그 설정]
+       실제 배포 시 example.com 도메인과 이미지 경로를 본인 도메인으로 교체하세요.
+       카카오톡 미리보기 수정 후에는 카카오 디벨로퍼스 '공유 디버거'에서 캐시를 초기화하세요.
+       ================================================================= -->
+  <!-- Open Graph (카카오톡, 페이스북, 디스코드 등) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="테스트 연구소" />
+  <meta property="og:title" content="나의 소비 MBTI 테스트" />
+  <meta property="og:description" content="나는 계획형일까, 기분파일까? 30초 만에 알아보는 내 지갑 유형!" />
+  <!-- og:image 권장 규격: 1200 x 630px, 1MB 이하 PNG/JPG (핵심 문구는 중앙 80% 영역 내 배치) -->
+  <meta property="og:image" content="https://example.com/images/og-spending-mbti.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://example.com/test/spending-mbti" />
+
+  <!-- X(트위터) 카드 -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="나의 소비 MBTI 테스트" />
+  <meta name="twitter:description" content="나는 계획형일까, 기분파일까? 30초 만에 확인하는 내 소비 유형" />
+  <meta name="twitter:image" content="https://example.com/images/og-spending-mbti.png" />
+
+  <style>
+    /* =================================================================
+       [디자인 시스템 & 기본 스타일]
+       외부 CSS/라이브러리 없이 깔끔하고 트렌디한 모바일 퍼스트 카드 UI 구현
+       ================================================================= */
+    :root {
+      --bg-page: #f3f5f9;
+      --bg-card: #ffffff;
+      --text-main: #191f28;
+      --text-sub: #4e5968;
+      --text-muted: #8b95a1;
+      --primary: #3182f6;
+      --primary-hover: #1b64da;
+      --primary-soft: #e8f3ff;
+      --border-color: #e5e8eb;
+      --surface-soft: #f9fafb;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-card: 0 12px 36px rgba(25, 31, 40, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: linear-gradient(180deg, #eef3fc 0%, #f6f7f9 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 16px 40px;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      padding: 28px 24px 32px;
+      animation: fadeIn 0.35s ease forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 시작 화면 */
+    .start-wrap {
+      text-align: center;
+      padding: 18px 0 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .hero-emoji {
+      font-size: 64px;
+      line-height: 1;
+      margin-bottom: 18px;
+      display: inline-block;
+      animation: float 2.6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: var(--text-sub);
+      margin-bottom: 28px;
+      word-break: keep-all;
+    }
+
+    .start-info-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 28px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .start-info-box strong {
+      display: block;
+      font-size: 15px;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    /* 공통 버튼 */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(49, 130, 246, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: #eef1f5;
+    }
+
+    /* 질문 화면 */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #edf0f4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, #3182f6, #60a5fa);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .question-box {
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .question-text {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.4;
+      word-break: keep-all;
+      color: var(--text-main);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      word-break: keep-all;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #164b9a;
+    }
+
+    .option-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* 계산(로딩) 화면: 제휴 링크/광고 팝업 절대 미포함 */
+    .loading-wrap {
+      text-align: center;
+      padding: 64px 12px;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid #e8f3ff;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 22px;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .loading-desc {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* 결과 화면 */
+    .result-header {
+      text-align: center;
+      padding-bottom: 22px;
+      border-bottom: 1px dashed var(--border-color);
+      margin-bottom: 22px;
+    }
+
+    .result-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .result-emoji {
+      font-size: 56px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .result-type-name {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+
+    .result-summary {
+      font-size: 15px;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .traits-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .traits-list li {
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text-main);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      word-break: keep-all;
+    }
+
+    .traits-list li::before {
+      content: "✔";
+      color: var(--primary);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .match-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .match-card.good {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+    }
+
+    .match-card.bad {
+      background: #fff5f5;
+      border-color: #fecaca;
+    }
+
+    .match-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .match-value {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      word-break: keep-all;
+    }
+
+    /* 공유 액션 영역 */
+    .share-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .share-group .btn {
+      padding: 14px 12px;
+      font-size: 14px;
+    }
+
+    /* 정책 안전형 제휴 추천 영역 */
+    .affiliate-section {
+      border-top: 1px solid var(--border-color);
+      padding-top: 20px;
+      margin-bottom: 20px;
+    }
+
+    .disclosure-text {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .affiliate-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #fafcff;
+      border: 1px solid #dbeafe;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .affiliate-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(49, 130, 246, 0.12);
+    }
+
+    .affiliate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .affiliate-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .affiliate-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: #e8f3ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .affiliate-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .affiliate-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 3px;
+      word-break: keep-all;
+    }
+
+    .affiliate-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+
+    .affiliate-cta {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(25, 31, 40, 0.92);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-container" role="main">
+    <!-- 1. 시작 화면 -->
+    <section id="screen-start" class="screen active" aria-label="테스트 시작 화면">
+      <div class="start-wrap">
+        <div class="badge">🔥 지금까지 <span id="participant-count">12,480</span>명 참여</div>
+        <div class="hero-emoji" aria-hidden="true">💳</div>
+        <h1 class="title">나의 소비 MBTI 테스트</h1>
+        <p class="subtitle">30초 만에 알아보는 내 지갑 유형!<br />나는 계획형일까, 기분파일까?</p>
+
+        <div class="start-info-box">
+          <div><strong>6문항</strong>초간단 질문</div>
+          <div><strong>30초</strong>소요 시간</div>
+          <div><strong>4가지</strong>지갑 유형</div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="startTest()">시작하기</button>
+      </div>
+    </section>
+
+    <!-- 2. 질문 화면 -->
+    <section id="screen-question" class="screen" aria-label="질문 화면">
+      <div class="progress-header">
+        <span>소비 성향 체크</span>
+        <span id="question-counter">1 / 6</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="question-box">
+        <h2 id="question-text" class="question-text"></h2>
+      </div>
+
+      <div id="options-list" class="options-list"></div>
+    </section>
+
+    <!-- 3. 계산 화면 (정책 안전: 제휴 링크/광고 팝업 절대 미포함) -->
+    <section id="screen-loading" class="screen" aria-label="결과 분석 중">
+      <div class="loading-wrap">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="loading-title">소비 성향을 분석하고 있어요...</p>
+        <p class="loading-desc">당신의 지갑 DNA를 정리하는 중입니다.</p>
+      </div>
+    </section>
+
+    <!-- 4. 결과 화면 -->
+    <section id="screen-result" class="screen" aria-label="테스트 결과 화면">
+      <div class="result-header">
+        <span class="result-label">나의 소비 MBTI 결과</span>
+        <span id="result-emoji" class="result-emoji" aria-hidden="true"></span>
+        <h2 id="result-type-name" class="result-type-name"></h2>
+        <p id="result-summary" class="result-summary"></p>
+      </div>
+
+      <h3 class="section-title">내 소비 특징 3가지</h3>
+      <ul id="result-traits" class="traits-list"></ul>
+
+      <div class="match-grid">
+        <div class="match-card good">
+          <span class="match-tag">잘 맞는 유형</span>
+          <span id="result-good-match" class="match-value"></span>
+        </div>
+        <div class="match-card bad">
+          <span class="match-tag">안 맞는 유형</span>
+          <span id="result-bad-match" class="match-value"></span>
+        </div>
+      </div>
+
+      <!-- 공유 액션 영역 -->
+      <div class="share-group">
+        <button type="button" class="btn btn-primary" onclick="shareResult()">공유하기</button>
+        <button type="button" class="btn btn-secondary" onclick="copyLink()">링크 복사</button>
+      </div>
+
+      <!-- 정책 안전형 제휴 추천 영역 -->
+      <div class="affiliate-section">
+        <h3 class="section-title">내 유형에 맞는 추천 아이템</h3>
+        <!-- [필수] 대가성 문구: 제휴 링크 카드 바로 위에 명확히 배치 -->
+        <p id="disclosure-text" class="disclosure-text"></p>
+        <div id="affiliate-list" class="affiliate-list"></div>
+      </div>
+
+      <button type="button" class="btn btn-secondary" onclick="restartTest()">다시 해보기</button>
+    </section>
+  </main>
+
+  <!-- 클립보드 복사/공유 알림 토스트 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =================================================================
+       [설정 영역 - 여기만 수정하면 다른 주제로 쉽게 바꿀 수 있습니다]
+       ================================================================= */
+
+    // 제휴 대가성 문구 (공정위 지침 및 제휴 약관에 맞게 유지하세요)
+    const DISCLOSURE_TEXT =
+      "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+
+    // 6문항 질문 데이터
+    // type 값: planner(계획형), mood(기분파형), minimalist(미니멀형), dealhunter(할인헌터형)
+    const QUESTIONS = [
+      {
+        question: "월급(또는 용돈)이 들어온 날, 가장 먼저 하는 행동은?",
+        options: [
+          { text: "적금·고정지출부터 쪼개서 통장에 넣어둔다.", type: "planner" },
+          { text: "고생한 나를 위해 맛있는 배달이나 쇼핑부터!", type: "mood" }
+        ]
+      },
+      {
+        question: "평소 사고 싶었던 물건이 30% 세일 중일 때 나는?",
+        options: [
+          { text: "할인율과 카드 혜택까지 따져보고 최저가로 산다.", type: "dealhunter" },
+          { text: "지금 꼭 필요한지 생각하고 아니면 과감히 패스한다.", type: "minimalist" }
+        ]
+      },
+      {
+        question: "주말에 친구가 갑자기 '이번 달 여행 갈래?'라고 묻는다면?",
+        options: [
+          { text: "예산과 일정을 엑셀이나 메모장에 먼저 계산해 본다.", type: "planner" },
+          { text: "남는 건 추억뿐! 기분 좋게 바로 일정부터 잡는다.", type: "mood" }
+        ]
+      },
+      {
+        question: "커피 한 잔을 마실 때 나의 선택은?",
+        options: [
+          { text: "쿠폰·적립금·통신사 할인이 되는 곳으로 간다.", type: "dealhunter" },
+          { text: "집에서 간단히 내려 마시거나 물만 마셔도 괜찮다.", type: "minimalist" }
+        ]
+      },
+      {
+        question: "쇼핑몰 앱에서 장바구니가 꽉 찼을 때 나의 스타일은?",
+        options: [
+          { text: "우선순위와 예산을 정해 이번 달 목록만 남긴다.", type: "planner" },
+          { text: "배송비 무료 조건 맞추고 핫딜 쿠폰을 적용한다.", type: "dealhunter" }
+        ]
+      },
+      {
+        question: "방 안을 정리하다가 안 쓰는 물건을 발견했다면?",
+        options: [
+          { text: "필요 없는 건 바로 비우고 꼭 쓰는 것만 남긴다.", type: "minimalist" },
+          { text: "이때 기분 좋았지~ 추억하며 다시 예쁘게 둔다.", type: "mood" }
+        ]
+      }
+    ];
+
+    // 4가지 결과 유형 데이터
+    // 실제 배포 시 각 items의 url 값을 본인의 실제 제휴 링크로 교체하세요.
             const RESULTS = {
       planner: {
         name: "엑셀 마스터 계획형",
@@ -114,3 +820,226 @@
       }
     };
 
+
+
+    /* =================================================================
+       [앱 상태 및 로직]
+       ================================================================= */
+    let currentIndex = 0;
+    let scores = { planner: 0, mood: 0, minimalist: 0, dealhunter: 0 };
+    let finalResultKey = "planner";
+    let loadingTimer = null;
+
+    const screens = {
+      start: document.getElementById("screen-start"),
+      question: document.getElementById("screen-question"),
+      loading: document.getElementById("screen-loading"),
+      result: document.getElementById("screen-result")
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach((el) => el.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startTest() {
+      currentIndex = 0;
+      scores = { planner: 0, mood: 0, minimalist: 0, dealhunter: 0 };
+      renderQuestion();
+      showScreen("question");
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const total = QUESTIONS.length;
+      const progress = ((currentIndex + 1) / total) * 100;
+
+      document.getElementById("question-counter").textContent = `${currentIndex + 1} / ${total}`;
+      document.getElementById("progress-fill").style.width = `${progress}%`;
+      document.getElementById("question-text").textContent = q.question;
+
+      const optionsList = document.getElementById("options-list");
+      optionsList.innerHTML = "";
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = opt.text;
+        btn.addEventListener("click", () => selectOption(opt.type));
+        optionsList.appendChild(btn);
+      });
+    }
+
+    function selectOption(type) {
+      scores[type] = (scores[type] || 0) + 1;
+      currentIndex += 1;
+
+      if (currentIndex < QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        showLoadingAndResult();
+      }
+    }
+
+    function calculateResultKey() {
+      // 동점일 경우 planner > mood > minimalist > dealhunter 우선순위로 반환
+      const order = ["planner", "mood", "minimalist", "dealhunter"];
+      return order.reduce((best, key) => (scores[key] > scores[best] ? key : best), "planner");
+    }
+
+    function showLoadingAndResult() {
+      showScreen("loading");
+      clearTimeout(loadingTimer);
+      // 1.2초 동안 결과 분석 화면 노출 (제휴/광고 팝업 없음)
+      loadingTimer = setTimeout(() => {
+        finalResultKey = calculateResultKey();
+        renderResult(finalResultKey);
+        showScreen("result");
+      }, 1200);
+    }
+
+    function renderResult(key) {
+      const data = RESULTS[key];
+      document.getElementById("result-emoji").textContent = data.emoji;
+      document.getElementById("result-type-name").textContent = data.name;
+      document.getElementById("result-summary").textContent = data.summary;
+
+      const traitsEl = document.getElementById("result-traits");
+      traitsEl.innerHTML = "";
+      data.traits.forEach((trait) => {
+        const li = document.createElement("li");
+        li.textContent = trait;
+        traitsEl.appendChild(li);
+      });
+
+      document.getElementById("result-good-match").textContent = data.goodMatch;
+      document.getElementById("result-bad-match").textContent = data.badMatch;
+
+      // 정책 안전형 제휴 영역 세팅 (유형별 다중 아이템 동적 렌더링)
+      document.getElementById("disclosure-text").textContent = DISCLOSURE_TEXT;
+      renderAffiliateItems(data);
+    }
+
+    function renderAffiliateItems(result) {
+      const listEl = document.getElementById("affiliate-list");
+      listEl.innerHTML = "";
+
+      result.items.forEach((item) => {
+        const card = document.createElement("a");
+        card.className = "affiliate-card";
+        card.href = item.url;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer sponsored";
+
+        const iconDiv = document.createElement("div");
+        iconDiv.className = "affiliate-icon";
+        iconDiv.setAttribute("aria-hidden", "true");
+        iconDiv.textContent = item.icon || "🎁";
+
+        const bodyDiv = document.createElement("div");
+        bodyDiv.className = "affiliate-body";
+
+        if (item.tag) {
+          const tagSpan = document.createElement("span");
+          tagSpan.className = "affiliate-tag";
+          tagSpan.textContent = item.tag;
+          bodyDiv.appendChild(tagSpan);
+        }
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "affiliate-title";
+        titleDiv.textContent = item.title;
+
+        const descDiv = document.createElement("div");
+        descDiv.className = "affiliate-desc";
+        descDiv.textContent = item.desc;
+
+        const ctaSpan = document.createElement("span");
+        ctaSpan.className = "affiliate-cta";
+        ctaSpan.textContent = "자세히 보러가기 →";
+
+        bodyDiv.appendChild(titleDiv);
+        bodyDiv.appendChild(descDiv);
+        bodyDiv.appendChild(ctaSpan);
+
+        card.appendChild(iconDiv);
+        card.appendChild(bodyDiv);
+        listEl.appendChild(card);
+      });
+    }
+
+    function restartTest() {
+      clearTimeout(loadingTimer);
+      showScreen("start");
+    }
+
+    /* =================================================================
+       [공유하기 / 링크 복사 / 토스트 알림]
+       ================================================================= */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    async function shareResult() {
+      const data = RESULTS[finalResultKey];
+      const shareData = {
+        title: "나의 소비 MBTI 테스트",
+        text: `내 지갑 유형은 '${data.name}'! 너도 30초 만에 확인해 봐 👉`,
+        url: window.location.href
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          // 사용자가 공유 창을 취소한 경우 무시
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      // Web Share API 미지원 환경에서는 클립보드 복사로 폴백
+      copyLink();
+    }
+
+    function copyLink() {
+      const url = window.location.href;
+      // iFrame 환경 호환을 위해 execCommand 우선 사용 후 clipboard API 폴백
+      const tempInput = document.createElement("textarea");
+      tempInput.value = url;
+      tempInput.setAttribute("readonly", "");
+      tempInput.style.position = "fixed";
+      tempInput.style.left = "-9999px";
+      document.body.appendChild(tempInput);
+      tempInput.select();
+
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch (e) {
+        copied = false;
+      }
+      document.body.removeChild(tempInput);
+
+      if (copied) {
+        showToast("링크가 복사되었습니다! 친구에게 공유해 보세요.");
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(url)
+          .then(() => showToast("링크가 복사되었습니다! 친구에게 공유해 보세요."))
+          .catch(() => showToast("복사에 실패했습니다. 주소창의 링크를 복사해 주세요."));
+      } else {
+        showToast("복사에 실패했습니다. 주소창의 링크를 복사해 주세요.");
+      }
+    }
+  </script>
+</body>
+</html>
