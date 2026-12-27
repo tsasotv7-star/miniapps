@@ -411,17 +411,23 @@
       margin-bottom: 22px;
       line-height: 1.5;
     }
-    .loading-cta {
+        .loading-cta {
       display: block;
       width: 100%;
-      background: #14171f;
+      background: linear-gradient(135deg, #ff4b2b 0%, #ff416c 100%);
       color: #fff;
       text-decoration: none;
-      font-size: 15px;
-      font-weight: 700;
-      padding: 15px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 16px 16px;
       border-radius: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(255, 75, 43, 0.32);
+      animation: ctaPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes ctaPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.025); }
     }
     .loading-cta:hover {
       opacity: 0.92;
@@ -477,7 +483,7 @@
         <div class="spinner"></div>
         <h2 class="loading-title">내 소비 유형 분석 중...</h2>
         <p class="loading-sub">잠시만요! 6가지 답변을 바탕으로<br />지갑 DNA를 계산하고 있어요.</p>
-        <a class="loading-cta" href="https://link.coupang.com/a/jPb0zhubKu" target="_blank" rel="noopener noreferrer sponsored">기다리는 동안 오늘의 혜택 챙겨가기</a>
+        <a class="loading-cta" href="https://link.coupang.com/a/jPb0zhubKu" target="_blank" rel="noopener noreferrer sponsored">🔥 기다리는 동안 오늘의 특가(골드박스) 보기</a>
         <div class="disclosure" style="margin-bottom: 0;">
           ※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
         </div>
@@ -757,7 +763,7 @@
       } else {
         quizScreen.classList.add("hidden");
         loadingScreen.classList.remove("hidden");
-        setTimeout(showResult, 2200);
+        setTimeout(showResult, 3500);
       }
     }
 
